@@ -1,0 +1,22 @@
+
+# IDE
+.idea/
+
+# Terraform plans
+task4/tfplan
+
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+
+authorized_key.json
+terraform.tfvars
+terraform_ssh_key
+*.pem
+*.key
+
+.DS_Store
