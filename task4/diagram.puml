@@ -1,0 +1,87 @@
+@startuml
+title Автоматизация развёртывания инфраструктуры «Будущее 2.0»
+
+left to right direction
+
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype ortho
+
+actor "DevOps-инженер" as DevOps
+component "Terraform" as Terraform
+
+DevOps --> Terraform : terraform init\nterraform plan\nterraform apply
+
+package "Облачная инфраструктура\nуправляется Terraform" as Cloud {
+
+    package "Сеть" as NetworkLayer {
+        cloud "VPC Network" as VPC
+        rectangle "Public Subnet" as PublicSubnet
+        rectangle "Private Subnet" as PrivateSubnet
+        component "NAT Gateway" as NAT
+        component "Security Groups" as SG
+    }
+
+    package "Виртуальные машины" as ComputeLayer {
+        node "Bastion VM" as Bastion
+        node "Application VM" as AppVM
+        node "Data Platform VM" as DataVM
+        node "Database VM" as DbVM
+    }
+
+    package "Хранилище" as StorageLayer {
+        database "Object Storage" as ObjectStorage
+    }
+}
+
+package "Прикладные компоненты\nразворачиваются вручную" as ManualLayer {
+    component "API Gateway" as ApiGateway
+    component "Event Streaming Platform" as Streaming
+    component "BI / Analytics Platform" as BI
+    database "PostgreSQL" as PostgreSQL
+    component "AI Services" as AI
+}
+
+Terraform --> Cloud : создаёт инфраструктуру
+
+VPC --> PublicSubnet
+VPC --> PrivateSubnet
+
+PublicSubnet --> Bastion
+PublicSubnet --> NAT
+
+PrivateSubnet --> AppVM
+PrivateSubnet --> DataVM
+PrivateSubnet --> DbVM
+
+SG ..> Bastion : правила доступа
+SG ..> AppVM : правила доступа
+SG ..> DataVM : правила доступа
+SG ..> DbVM : правила доступа
+
+PrivateSubnet --> NAT : исходящий доступ\nв интернет
+
+Bastion --> AppVM : SSH
+Bastion --> DataVM : SSH
+Bastion --> DbVM : SSH
+
+DataVM --> ObjectStorage : хранение данных
+
+AppVM ..> ApiGateway : ручная установка
+AppVM ..> Streaming : ручная установка
+AppVM ..> AI : ручная установка
+
+DataVM ..> BI : ручная установка
+DbVM ..> PostgreSQL : ручная установка
+
+legend right
+|= Компоненты |= Способ развёртывания |
+| VPC, Subnet, NAT Gateway | Terraform |
+| Security Groups, VM | Terraform |
+| Object Storage | Terraform |
+| API Gateway, Event Streaming | Вручную |
+| PostgreSQL, BI, AI Services | Вручную |
+endlegend
+
+@enduml
